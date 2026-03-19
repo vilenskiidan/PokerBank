@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PokerBank — Real Chip Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="home-page">
+  <div class="home-container">
+    <div class="logo-section">
+      <div class="logo">
+        <span class="logo-icon">♠</span>
+        <span class="logo-text">PokerBank</span>
+      </div>
+      <p class="logo-sub">Track chips. Rotate blinds. Settle up instantly.</p>
+    </div>
+
+    <div class="cards-row">
+      <!-- Create Game -->
+      <div class="action-card">
+        <div class="card-header">
+          <span class="card-icon">🎰</span>
+          <h2>Host a Game</h2>
+        </div>
+        <form id="createForm">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" id="hostName" placeholder="Enter your name" maxlength="20" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>Starting Chips ($)</label>
+            <input type="number" id="startingBalance" value="1000" min="100" max="1000000" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Small Blind</label>
+              <input type="number" id="smallBlind" value="10" min="1" required>
+            </div>
+            <div class="form-group">
+              <label>Big Blind</label>
+              <input type="number" id="bigBlind" value="20" min="2" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-large">Create Game</button>
+        </form>
+      </div>
+
+      <!-- Join Game -->
+      <div class="action-card">
+        <div class="card-header">
+          <span class="card-icon">🃏</span>
+          <h2>Join a Game</h2>
+        </div>
+        <form id="joinForm">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" id="playerName" placeholder="Enter your name" maxlength="20" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>Session Code</label>
+            <input
+              type="text"
+              id="sessionCode"
+              placeholder="ABCD"
+              maxlength="4"
+              required
+              autocomplete="off"
+              style="text-transform:uppercase;letter-spacing:5px;font-size:1.6rem;font-family:'Space Grotesk',sans-serif;text-align:center;padding:10px 16px;"
+            >
+          </div>
+          <button type="submit" class="btn btn-secondary btn-large" style="margin-top:60px">Join Game</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="homeError" class="error-message" style="display:none;margin-top:20px;max-width:500px;margin-left:auto;margin-right:auto;"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

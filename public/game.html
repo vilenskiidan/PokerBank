@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PokerBank</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="game-page">
+
+  <!-- Header -->
+  <header class="game-header">
+    <div class="game-logo">♠ PokerBank</div>
+    <div class="session-badge">ROOM: <span id="roomCode">----</span></div>
+    <div class="round-badge" id="roundInfo"></div>
+  </header>
+
+  <!-- WAITING ROOM -->
+  <div id="waitingRoom" class="waiting-room" style="display:none">
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:6px">Waiting for players</h2>
+    <p style="color:var(--text-secondary);font-size:0.9rem">Share this code with everyone:</p>
+    <div class="code-display">
+      <div class="code-label">Session Code</div>
+      <div class="code-value" id="waitingCode">----</div>
+    </div>
+    <div class="waiting-players-list" id="waitingPlayersList"></div>
+    <div style="margin-top:24px;width:100%;max-width:320px">
+      <button id="btnStartGame" class="btn btn-primary btn-large" onclick="startGame()" style="display:none"></button>
+      <p id="waitingForHost" style="color:var(--text-secondary);font-size:0.9rem;display:none">Waiting for the host to start the game...</p>
+    </div>
+  </div>
+
+  <!-- GAME AREA -->
+  <div id="gameArea" style="display:none;flex-direction:column;flex:1;min-height:0">
+
+    <!-- Phase Banner -->
+    <div id="phaseBanner" class="phase-banner"></div>
+
+    <!-- Pot -->
+    <div class="pot-section">
+      <div class="pot-label">POT</div>
+      <div class="pot-amount" id="potAmount">$0</div>
+      <div class="blind-info" id="blindInfo"></div>
+    </div>
+
+    <!-- Players Grid -->
+    <div id="playersGrid" class="players-grid"></div>
+
+    <!-- Your Turn Action Bar -->
+    <div id="actionArea" class="action-area" style="display:none">
+      <div class="your-turn-label">⚡ Your Turn</div>
+      <div class="bet-info-row">
+        <span>To call: <strong id="currentBetDisplay">$0</strong></span>
+        <span>Your bet: <strong id="myBetDisplay">$0</strong></span>
+      </div>
+      <div class="action-buttons-row">
+        <button id="btnFold" class="btn btn-fold" onclick="doAction('fold')">Fold</button>
+        <button id="btnCall" class="btn btn-call">—</button>
+        <button id="btnRaise" class="btn btn-raise" onclick="showRaiseModal()">Raise</button>
+      </div>
+    </div>
+
+    <!-- Waiting for someone else -->
+    <div id="waitingMessage" class="waiting-label" style="display:none">
+      <span id="waitingText">Waiting...</span>
+    </div>
+
+    <!-- Host Controls -->
+    <div id="hostControls" class="host-controls" style="display:none">
+      <button id="btnDeclareWinner" class="btn btn-gold"   onclick="showWinnerModal()"  style="display:none">🏆 Declare Winner</button>
+      <button id="btnNextRound"     class="btn btn-secondary" onclick="nextRound()"        style="display:none">▶ Next Round</button>
+      <button id="btnEndGame"       class="btn btn-danger"  onclick="endGame()"          style="display:none">End Game</button>
+    </div>
+
+  </div><!-- /gameArea -->
+
+  <!-- ===== MODALS ===== -->
+
+  <!-- Raise Modal -->
+  <div id="raiseModal" class="modal-overlay" style="display:none" onclick="handleOverlayClick(event,'raiseModal')">
+    <div class="modal-box">
+      <div class="modal-title">Set Raise Amount</div>
+      <div class="raise-input-group">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);margin-bottom:8px">
+          <span id="raiseMin"></span>
+          <span id="raiseMax"></span>
+        </div>
+        <input type="range" id="raiseSlider" min="0" max="10000" step="1">
+        <input type="number" id="raiseAmount" placeholder="Amount" min="0">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal('raiseModal')">Cancel</button>
+        <button class="btn btn-raise" onclick="submitRaise()">Raise</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Declare Winner Modal -->
+  <div id="winnerModal" class="modal-overlay" style="display:none" onclick="handleOverlayClick(event,'winnerModal')">
+    <div class="modal-box">
+      <div class="modal-title">🏆 Who Won?</div>
+      <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:16px">Tap the winner — they'll receive the full pot.</p>
+      <div id="winnerPickList"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal('winnerModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settlement Modal -->
+  <div id="settlementModal" class="modal-overlay" style="display:flex;display:none">
+    <div class="modal-box modal-scroll" style="max-width:480px">
+      <div class="modal-title">🎉 Game Over</div>
+
+      <div style="margin-bottom:22px">
+        <div class="section-label">Final Results</div>
+        <div id="finalBalancesList"></div>
+      </div>
+
+      <div>
+        <div class="section-label">Who Pays Who</div>
+        <div id="settlementList"></div>
+      </div>
+
+      <div style="margin-top:24px;text-align:center">
+        <button class="btn btn-primary" onclick="window.location.href='/'">New Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Winner Toast -->
+  <div id="winnerToast" class="winner-toast" style="display:none">
+    <div class="toast-emoji">🏆</div>
+    <div class="toast-name" id="toastName"></div>
+    <div class="toast-amount" id="toastAmount"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
